@@ -3,12 +3,12 @@ blueprint:
   description: >-
     Casts a dim 24-hour clock to a Google Nest Hub while the TV is on, a music page
     while the music player plays, and lets the Hub return to its photo frame when both
-    are off. Every 4 minutes the page is sent again, alternately from two identical
-    dashboards, so the Hub keeps the page without reloading. Tip: switch off the Hub's
+    are off. Every 4 minutes the page is sent again, alternating between two identical
+    pages (Clock / Clock 2, Music / Music 2), so the Hub keeps the page without reloading. Tip: switch off the Hub's
     own sounds in the Google Home app to avoid the start chime.
 
 
-    Needs the Nest Hub Display Card and two dashboards set up as described in
+    Needs the Nest Hub Display Card and a dashboard set up as described in
     https://github.com/pejannl/HA-Nest-Hub-Dashboard
   domain: automation
   source_url: https://github.com/pejannl/HA-Nest-Hub-Dashboard/blob/main/blueprints/automation/nest_hub_display.yaml
@@ -39,20 +39,13 @@ blueprint:
             - domain: media_player
     dashboard_title:
       name: Dashboard title
-      description: >-
-        Title of the first dashboard. The second dashboard must have the same title
-        followed by " 2".
+      description: Title of the dashboard with the Clock, Music, Clock 2 and Music 2 pages.
       default: Nest Hub Display
       selector:
         text:
-    dashboard_1:
-      name: Dashboard 1 URL
+    dashboard:
+      name: Dashboard URL
       default: nest-hub-display
-      selector:
-        text:
-    dashboard_2:
-      name: Dashboard 2 URL
-      default: nest-hub-display-2
       selector:
         text:
 
@@ -64,8 +57,7 @@ variables:
   tv: !input tv
   music_player: !input music_player
   dashboard_title: !input dashboard_title
-  dashboard_1: !input dashboard_1
-  dashboard_2: !input dashboard_2
+  dashboard: !input dashboard
 
 triggers:
   - trigger: state
@@ -96,11 +88,13 @@ actions:
         {% else %}none{% endif %}
       showing: "{{ state_attr(display, 'media_title') or '' }}"
   - variables:
-      ours: "{{ showing.startswith(dashboard_title) }}"
-      next_dashboard: >-
-        {{ dashboard_1 if showing.startswith(dashboard_title ~ ' 2') else dashboard_2 }}
+      ours: "{{ showing.startswith(dashboard_title ~ ': ') }}"
+      second: "{{ showing.endswith(' 2') }}"
   - variables:
-      right_page: "{{ ours and showing.endswith(': ' ~ (view | capitalize)) }}"
+      right_page: >-
+        {{ ours and (showing.endswith(': ' ~ (view | capitalize))
+                     or showing.endswith(': ' ~ (view | capitalize) ~ ' 2')) }}
+      next_view: "{{ view if second else view ~ '-2' }}"
   - choose:
       # Nothing to show: stop our cast.
       - conditions:
@@ -110,7 +104,7 @@ actions:
           - action: media_player.turn_off
             target:
               entity_id: "{{ display }}"
-      # A page is wanted: send it, or resend it every 4 minutes.
+      # A page is wanted: send it, or resend it every 4 minutes (alternating page and page 2).
       - conditions:
           - condition: template
             value_template: "{{ view != 'none' and (trigger.id == 'refresh' or not right_page) }}"
@@ -118,5 +112,5 @@ actions:
           - action: cast.show_lovelace_view
             data:
               entity_id: "{{ display }}"
-              dashboard_path: "{{ next_dashboard }}"
-              view_path: "{{ view }}"
+              dashboard_path: "{{ dashboard }}"
+              view_path: "{{ next_view }}"

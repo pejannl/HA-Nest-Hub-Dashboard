@@ -25,7 +25,7 @@ The package holds:
 |---|---|
 | `dist/nest-hub-display-card.js` | The card with the clock and music pages |
 | `blueprints/automation/nest_hub_display.yaml` | The automation, as a blueprint |
-| `homeassistant/dashboard.yaml` | The configuration for the two dashboards |
+| `homeassistant/dashboard.yaml` | The configuration for the dashboard |
 
 ## Requirements
 
@@ -99,21 +99,19 @@ browsers and the Hub fetch the new copy.
 Register the card as its own resource. If it is loaded through another loader file, the Hub can show a
 short "Configuration error" before the page appears.
 
-### 3. Two dashboards
-
-The automation switches between two identical dashboards. This keeps the cast running without the Hub
-reloading the page.
+### 3. The dashboard
 
 1. Create a dashboard titled **Nest Hub Display** with the URL `nest-hub-display`, hidden from the sidebar.
 2. Open it, choose **⋮ → Edit dashboard → ⋮ → Raw configuration editor** and paste the contents of
    [`homeassistant/dashboard.yaml`](homeassistant/dashboard.yaml). Replace
-   `media_player.your_music_player` with your music player.
-3. Create a second dashboard titled **Nest Hub Display 2** with the URL `nest-hub-display-2` and paste
-   exactly the same configuration.
+   `media_player.your_music_player` (twice) with your music player.
 
-Keep the view titles **Clock** and **Music** and the paths `clock` and `music`: the blueprint uses them.
+The dashboard has four pages: **Clock**, **Music**, and the copies **Clock 2** and **Music 2**. The
+automation switches between a page and its copy every 4 minutes. Within one dashboard the Hub only changes
+page, without reloading, so the cast stays alive and you don't see the Home Assistant logo. Keep the page
+titles and paths as they are: the blueprint uses them.
 
-Test both pages with the action from step 1, using `dashboard_path: nest-hub-display` and
+Test the pages with the action from step 1, using `dashboard_path: nest-hub-display` and
 `view_path: clock` or `music`.
 
 ### 4. The automation
@@ -130,7 +128,7 @@ Tip: switch off the Hub's own sounds in the Google Home app, so there is no chim
 | Music playing on the music player | Music page, with or without the TV on |
 | TV on, no music | Clock page |
 | TV off and no music | Cast stops, photo frame returns |
-| Every 4 minutes while a page is wanted | Same page sent again from the other dashboard, without a reload |
+| Every 4 minutes while a page is wanted | Switches between the page and its copy (Clock ↔ Clock 2), without a reload |
 | A cast you started yourself | Left alone when the TV and music are off |
 
 Changes have to last 2 seconds before the automation acts, so a short pause between two songs does not
@@ -153,11 +151,11 @@ The clock and date use Home Assistant's own time zone, in 24-hour format.
 | `400: Bad Request` on the HTTPS address | Home Assistant does not trust the proxy | Trust X-Forwarded-For and `172.30.33.0/24` in the UI (step 1.3), not in YAML |
 | Repair "HTTP YAML configuration is ignored after migration" | An `http:` block left in `configuration.yaml` | Remove the block and set the options in the UI |
 | Cast command does nothing, Hub stays on its photo frame | Old cast session; Home Assistant still thinks it is casting | Run `media_player.turn_off` on the Hub, wait 5 seconds, cast again |
-| Hub drops the page after a few minutes | The Hub ends cast sessions after a while | The blueprint resends every 4 minutes, alternating between the two dashboards |
+| Hub drops the page after a few minutes | The Hub ends cast sessions after a while | The blueprint switches every 4 minutes between a page and its copy |
 | Short "Configuration error" before the page | The card file loaded late | Register the card as its own resource (step 2) |
 | Old version of the card after an update | Browser cache on `/local/` files | Raise the `?v=` number on the resource |
 | Start chime | The Hub plays it on every new cast | Switch off the Hub's sounds in the Google Home app |
-| Home Assistant logo for a few seconds | Loading screen of the cast app | Cannot be removed; it only shows when a new cast starts |
+| Home Assistant logo for a few seconds | Loading screen of the cast app | Only shows when a new cast starts. Switching between pages of the same dashboard doesn't show it; switching to another dashboard does |
 
 ## Support
 

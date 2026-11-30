@@ -1,5 +1,5 @@
 /* Nest Hub Display Card — pages to cast to a Google Nest Hub (1024 x 600) with Home Assistant Cast.
- * https://github.com/pejannl/ha-nest-hub-display
+ * https://github.com/pejannl/HA-Nest-Hub-Dashboard
  * Config:
  *   mode: clock   → large dim 24-hour clock with the date below it.
  *   mode: music   → now playing on 'entity' over a blurred, darkened copy of the cover:
@@ -12,7 +12,7 @@
  * Cover pictures prefer entity_picture_local (served by Home Assistant itself) and are loaded
  * through hass.hassUrl(), because a cast page does not run on the Home Assistant address itself.
  */
-const DDC_VERSION = '1.0.0';
+const DDC_VERSION = '1.0.1';
 
 const DDC_STYLES = `
 :host{

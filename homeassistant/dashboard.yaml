@@ -1,8 +1,9 @@
-# Paste this into the raw configuration editor of BOTH dashboards:
-#   "Nest Hub Display"   (URL: nest-hub-display)
-#   "Nest Hub Display 2" (URL: nest-hub-display-2)
-# Replace media_player.your_music_player with the player that carries the cover art.
-# Keep the view titles Clock and Music and the paths clock and music: the blueprint uses them.
+# Paste this into the raw configuration editor of the dashboard
+#   "Nest Hub Display" (URL: nest-hub-display)
+# Replace media_player.your_music_player (twice) with the player that carries the cover art.
+# Keep the view titles and paths as they are: the blueprint uses them.
+# Clock 2 and Music 2 are copies of Clock and Music. The blueprint switches between a page and
+# its copy every 4 minutes, which keeps the cast alive without the Hub reloading the page.
 views:
   - title: Clock
     path: clock
@@ -13,6 +14,22 @@ views:
         mode: clock
   - title: Music
     path: music
+    type: panel
+    background: "#0a0d12"
+    cards:
+      - type: custom:nest-hub-display-card
+        mode: music
+        entity: media_player.your_music_player
+        name: Living Room
+  - title: Clock 2
+    path: clock-2
+    type: panel
+    background: "#0a0d12"
+    cards:
+      - type: custom:nest-hub-display-card
+        mode: clock
+  - title: Music 2
+    path: music-2
     type: panel
     background: "#0a0d12"
     cards:
