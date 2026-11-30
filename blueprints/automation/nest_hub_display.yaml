@@ -9,9 +9,9 @@ blueprint:
 
 
     Needs the Nest Hub Display Card and two dashboards set up as described in
-    https://github.com/pejannl/ha-nest-hub-display
+    https://github.com/pejannl/HA-Nest-Hub-Dashboard
   domain: automation
-  source_url: https://github.com/pejannl/ha-nest-hub-display/blob/main/blueprints/automation/nest_hub_display.yaml
+  source_url: https://github.com/pejannl/HA-Nest-Hub-Dashboard/blob/main/blueprints/automation/nest_hub_display.yaml
   input:
     display:
       name: Nest Hub
