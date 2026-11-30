@@ -1,6 +1,6 @@
 # Nest Hub Display for Home Assistant
 
-[![Open in Marketplace](https://img.shields.io/badge/Open%20in-Marketplace-41BDF5?style=for-the-badge&logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=pejannl&repository=ha-nest-hub-display&category=plugin) [![Import blueprint](https://img.shields.io/badge/Import-Blueprint-41BDF5?style=for-the-badge&logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fpejannl%2Fha-nest-hub-display%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fnest_hub_display.yaml) [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a-coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pejannl)
+[![Open in Marketplace](https://img.shields.io/badge/Open%20in-Marketplace-41BDF5?style=for-the-badge&logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=pejannl&repository=HA-Nest-Hub-Dashboard&category=plugin) [![Import blueprint](https://img.shields.io/badge/Import-Blueprint-41BDF5?style=for-the-badge&logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fpejannl%2FHA-Nest-Hub-Dashboard%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fnest_hub_display.yaml) [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a-coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pejannl)
 
 Turn a Google Nest Hub next to your TV into a TV clock and music display:
 
@@ -119,7 +119,7 @@ Test both pages with the action from step 1, using `dashboard_path: nest-hub-dis
 ### 4. The automation
 
 Click **Import blueprint** above (or import
-`https://github.com/pejannl/ha-nest-hub-display/blob/main/blueprints/automation/nest_hub_display.yaml`
+`https://github.com/pejannl/HA-Nest-Hub-Dashboard/blob/main/blueprints/automation/nest_hub_display.yaml`
 in **Settings → Automations & scenes → Blueprints**). Then create an automation from it and pick your
 Nest Hub, TV and music player.
 
