@@ -1,0 +1,122 @@
+blueprint:
+  name: Nest Hub Display – TV clock and music page
+  description: >-
+    Casts a dim 24-hour clock to a Google Nest Hub while the TV is on, a music page
+    while the music player plays, and lets the Hub return to its photo frame when both
+    are off. Every 4 minutes the page is sent again, alternately from two identical
+    dashboards, so the Hub keeps the page without reloading. Tip: switch off the Hub's
+    own sounds in the Google Home app to avoid the start chime.
+
+
+    Needs the Nest Hub Display Card and two dashboards set up as described in
+    https://github.com/pejannl/ha-nest-hub-display
+  domain: automation
+  source_url: https://github.com/pejannl/ha-nest-hub-display/blob/main/blueprints/automation/nest_hub_display.yaml
+  input:
+    display:
+      name: Nest Hub
+      description: The Nest Hub media player from the Google Cast integration.
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+              integration: cast
+    tv:
+      name: TV
+      description: The clock is shown while this media player is on.
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+    music_player:
+      name: Music player
+      description: >-
+        The music page is shown while this media player is playing. Use the player
+        that carries the cover art (for example the Music Assistant player).
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+    dashboard_title:
+      name: Dashboard title
+      description: >-
+        Title of the first dashboard. The second dashboard must have the same title
+        followed by " 2".
+      default: Nest Hub Display
+      selector:
+        text:
+    dashboard_1:
+      name: Dashboard 1 URL
+      default: nest-hub-display
+      selector:
+        text:
+    dashboard_2:
+      name: Dashboard 2 URL
+      default: nest-hub-display-2
+      selector:
+        text:
+
+mode: queued
+max: 5
+
+variables:
+  display: !input display
+  tv: !input tv
+  music_player: !input music_player
+  dashboard_title: !input dashboard_title
+  dashboard_1: !input dashboard_1
+  dashboard_2: !input dashboard_2
+
+triggers:
+  - trigger: state
+    entity_id: !input music_player
+    for:
+      seconds: 2
+    id: change
+  - trigger: state
+    entity_id: !input tv
+    for:
+      seconds: 2
+    id: change
+  - trigger: time_pattern
+    minutes: /4
+    id: refresh
+  - trigger: homeassistant
+    event: start
+    id: refresh
+
+conditions: []
+
+actions:
+  # Three separate steps: each key must be worked out before another key reads it.
+  - variables:
+      view: >-
+        {% if is_state(music_player, 'playing') %}music
+        {% elif is_state(tv, 'on') %}clock
+        {% else %}none{% endif %}
+      showing: "{{ state_attr(display, 'media_title') or '' }}"
+  - variables:
+      ours: "{{ showing.startswith(dashboard_title) }}"
+      next_dashboard: >-
+        {{ dashboard_1 if showing.startswith(dashboard_title ~ ' 2') else dashboard_2 }}
+  - variables:
+      right_page: "{{ ours and showing.endswith(': ' ~ (view | capitalize)) }}"
+  - choose:
+      # Nothing to show: stop our cast.
+      - conditions:
+          - condition: template
+            value_template: "{{ view == 'none' and ours }}"
+        sequence:
+          - action: media_player.turn_off
+            target:
+              entity_id: "{{ display }}"
+      # A page is wanted: send it, or resend it every 4 minutes.
+      - conditions:
+          - condition: template
+            value_template: "{{ view != 'none' and (trigger.id == 'refresh' or not right_page) }}"
+        sequence:
+          - action: cast.show_lovelace_view
+            data:
+              entity_id: "{{ display }}"
+              dashboard_path: "{{ next_dashboard }}"
+              view_path: "{{ view }}"

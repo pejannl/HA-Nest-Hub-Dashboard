@@ -1,0 +1,22 @@
+# Paste this into the raw configuration editor of BOTH dashboards:
+#   "Nest Hub Display"   (URL: nest-hub-display)
+#   "Nest Hub Display 2" (URL: nest-hub-display-2)
+# Replace media_player.your_music_player with the player that carries the cover art.
+# Keep the view titles Clock and Music and the paths clock and music: the blueprint uses them.
+views:
+  - title: Clock
+    path: clock
+    type: panel
+    background: "#0a0d12"
+    cards:
+      - type: custom:nest-hub-display-card
+        mode: clock
+  - title: Music
+    path: music
+    type: panel
+    background: "#0a0d12"
+    cards:
+      - type: custom:nest-hub-display-card
+        mode: music
+        entity: media_player.your_music_player
+        name: Living Room
